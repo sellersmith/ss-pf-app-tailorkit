@@ -150,6 +150,17 @@ export const TailorKitCopiedRouteHost: React.FC<TailorKitCopiedRouteHostProps> =
 
   return (
     <BlockStack gap="400">
+      {/* AI generation/effects (image generation, AI effects, remove background, vectorize, and the
+          Elva AI assistant) are not wired in the app-platform port yet. The controls still render
+          inside the copied runtime below, so surface a clear notice here — in the ACTIVE copied-route
+          host (the island host that previously carried this banner is dormant and never mounts). */}
+      <Banner tone="info" title="AI features coming soon">
+        <Text as="p">
+          AI tools — image generation, AI effects, remove background, vectorize, and the Elva AI
+          assistant — are being finalized in the new PageFly-integrated app and are not available yet.
+          We&apos;ll let you know as soon as they&apos;re ready.
+        </Text>
+      </Banner>
       {error ? (
         <Banner tone="critical" title="Cannot load TailorKit route">
           <Text as="p">{error}</Text>
