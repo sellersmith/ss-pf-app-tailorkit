@@ -89,7 +89,16 @@ export default function PreviewPrintImage(props: PreviewPrintImageProps) {
   // Fetch template data if missing in template config
   const [loading, setLoading] = useState<boolean>(true)
   const [canvasDrawing, setCanvasDrawing] = useState<boolean>(false)
-  const [templateConfig, setTemplateConfig] = useState<any>(templateId)
+  // PageFly app-platform delta: the Orders enrichment already hands us the full print-area template
+  // (dimension + layers) from the integration's editorPayload — OrderDetailCard reads
+  // `printArea.template.layers` directly. In the app-platform port GET /api/templates/:id returns only a
+  // thin stub (id/name/printAreaId/integrationId — NO dimension/layers), so re-fetching by id produced a
+  // 0-dimension, layer-less config that crashed the client print render and then rendered blank. Seed
+  // templateConfig with the full template when we already have it; the effect below only fetches (the
+  // broken stub) while templateConfig is still a bare id string, so a real template object skips it.
+  const [templateConfig, setTemplateConfig] = useState<any>(
+    Array.isArray((template as { layers?: unknown } | undefined)?.layers) ? template : templateId
+  )
   // True when the buyer-side `_Preview` thumbnail is being shown instead of the
   // canvas-rendered print image. Surfaces a warning Banner so merchants don't
   // mistake the composite cart preview for a print-ready per-area file.
