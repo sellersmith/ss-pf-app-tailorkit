@@ -131,8 +131,13 @@ export async function drawPrintImageOnCanvas(params: {
   const templateWidth = lengthUnitToPixels(_templateWidth, measurementUnit, resolution)
   const templateHeight = lengthUnitToPixels(_templateHeight, measurementUnit, resolution)
 
-  const canvasWidth = templateWidth
-  const canvasHeight = templateHeight
+  // PageFly app-platform delta: guard the Konva stage size. When templateConfig has no `dimension`
+  // (templateWidth/Height resolve to 0), KonvaCanvasManager built a 0x0 stage and the client-side print
+  // render crashed at export (`toDataURL` → drawImage on a 0-size canvas → InvalidStateError), leaving
+  // the Orders preview/download modal blank. Fall back to the print area's own dimension (always passed
+  // by PreviewPrintImage) and clamp to >= 1 so the stage is never 0-sized.
+  const canvasWidth = Math.max(1, templateWidth || printAreaDimension?.width || 0)
+  const canvasHeight = Math.max(1, templateHeight || printAreaDimension?.height || 0)
 
   // Init stage
   const canvasManager = new KonvaCanvasManager({
